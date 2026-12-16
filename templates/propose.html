@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Propose an idea{% endblock %}
+{% block content %}
+<h1>Propose an idea</h1>
+<p class="note">Every proposal is reviewed by the admin before it appears on the public feed.</p>
+<br>
+<form class="stack" method="post">
+  <div>
+    <label for="title">Title</label>
+    <input id="title" name="title" required>
+  </div>
+  <div>
+    <label for="description">Description</label>
+    <textarea id="description" name="description" required></textarea>
+  </div>
+  <div>
+    <label for="category">Category</label>
+    <select id="category" name="category">
+      <option>Project</option>
+      <option>Event</option>
+      <option>Improvement</option>
+    </select>
+  </div>
+  <button type="submit">Submit for review</button>
+</form>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ idea.title }}{% endblock %}
+{% block content %}
+<article class="card {% if idea.is_featured %}featured{% endif %}">
+  {% if idea.is_featured %}<span class="badge featured">Featured</span>{% endif %}
+  <h1>{{ idea.title }}</h1>
+  <p class="meta">{{ idea.category }} · by {{ idea.author }} · published {{ idea.published_at }}</p>
+  <p>{{ idea.description }}</p>
+
+  {% if session.get('role') %}
+    <form method="post">
+      {% if has_voted %}
+        <input type="hidden" name="action" value="withdraw_vote">
+        <button type="submit" class="btn outline">Withdraw vote ({{ idea.votes }})</button>
+      {% else %}
+        <input type="hidden" name="action" value="vote">
+        <button type="submit">Vote ({{ idea.votes }})</button>
+      {% endif %}
+    </form>
+  {% else %}
+    <p class="meta">{{ idea.votes }} votes · <a href="{{ url_for('login') }}">Log in</a> to vote.</p>
+  {% endif %}
+</article>
+
+<h2>Discussion</h2>
+{% for c in comments %}
+<div class="comment">
+  <strong>{{ c.author }}</strong> <span class="meta">· {{ c.created_at }}</span>
+  <p>{{ c.content }}</p>
+</div>
+{% else %}
+<p>No comments yet.</p>
+{% endfor %}
+
+{% if session.get('role') %}
+<form class="stack" method="post">
+  <input type="hidden" name="action" value="comment">
+  <label for="content">Add a comment</label>
+  <textarea id="content" name="content" required></textarea>
+  <button type="submit">Post comment</button>
+</form>
+{% else %}
+<p class="note"><a href="{{ url_for('login') }}">Log in</a> to join the discussion.</p>
+{% endif %}
+{% endblock %}

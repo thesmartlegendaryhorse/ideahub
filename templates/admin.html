@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<h2>Pending review</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Title</th><th>Author</th><th>Category</th><th>Actions</th></tr>
+  {% for idea in pending %}
+  <tr>
+    <td>{{ idea.title }}<p class="meta">{{ idea.description }}</p></td>
+    <td>{{ idea.author }}</td>
+    <td>{{ idea.category }}</td>
+    <td class="actions">
+      <form method="post" action="{{ url_for('admin_idea_action', idea_id=idea.id, action='approve') }}"><button class="small" type="submit">Approve</button></form>
+      <form method="post" action="{{ url_for('admin_idea_action', idea_id=idea.id, action='reject') }}">
+        <input name="reason" placeholder="Rejection reason" required>
+        <button class="small danger" type="submit">Reject</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">Nothing waiting for review.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Published ideas</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Title</th><th>Votes</th><th>Featured</th><th>Actions</th></tr>
+  {% for idea in published %}
+  <tr>
+    <td>{{ idea.title }}</td>
+    <td>{{ idea.votes }}</td>
+    <td>{% if idea.is_featured %}<span class="badge featured">Featured</span>{% else %}-{% endif %}</td>
+    <td class="actions">
+      <form method="post" action="{{ url_for('admin_idea_action', idea_id=idea.id, action='feature') }}">
+        <button class="small outline" type="submit">{% if idea.is_featured %}Unpin{% else %}Pin{% endif %}</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_idea_action', idea_id=idea.id, action='archive') }}"><button class="small danger" type="submit">Archive</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>Moderate comments</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>Author</th><th>Comment</th><th>Action</th></tr>
+  {% for c in comments %}
+  <tr>
+    <td>{{ c.author }}</td>
+    <td>{{ c.content }}</td>
+    <td><form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}"><button class="small danger" type="submit">Delete</button></form></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Ideas{% endblock %}
+{% block content %}
+<h1>My Ideas</h1>
+<div class="table-wrap">
+<table>
+  <tr><th>Title</th><th>Status</th><th>Votes</th><th>Comments</th><th>Actions</th></tr>
+  {% for idea in ideas %}
+  <tr>
+    <td>{{ idea.title }}</td>
+    <td>
+      <span class="badge {{ idea.status }}">{{ idea.status|capitalize }}</span>
+      {% if idea.status == 'rejected' %}
+        <p class="meta">Reason: {{ idea.rejection_reason }}</p>
+      {% endif %}
+    </td>
+    <td>{{ idea.votes }}</td>
+    <td>{{ idea.comments }}</td>
+    <td class="actions">
+      <details class="edit-row">
+        <summary class="btn small outline">Edit</summary>
+        <form class="stack" method="post" action="{{ url_for('edit_idea', idea_id=idea.id) }}">
+          <label>Title<input name="title" value="{{ idea.title }}" required></label>
+          <label>Description<textarea name="description" required>{{ idea.description }}</textarea></label>
+          <label>Category
+            <select name="category">
+              <option {% if idea.category == 'Project' %}selected{% endif %}>Project</option>
+              <option {% if idea.category == 'Event' %}selected{% endif %}>Event</option>
+              <option {% if idea.category == 'Improvement' %}selected{% endif %}>Improvement</option>
+            </select>
+          </label>
+          <button class="small" type="submit">Save &amp; resubmit</button>
+        </form>
+      </details>
+      <form method="post" action="{{ url_for('withdraw_idea', idea_id=idea.id) }}" onsubmit="return confirm('Withdraw this idea?')">
+        <button class="small danger" type="submit">Withdraw</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">You haven't proposed anything yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+<p class="note">Editing a published idea sends it back to review and hides it from the feed until it is approved again.</p>
+{% endblock %}

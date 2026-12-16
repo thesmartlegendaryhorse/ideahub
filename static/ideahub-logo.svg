@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title description">
+  <title id="title">IdeaHub logo</title>
+  <desc id="description">A blue light bulb on a black rounded square</desc>
+  <rect width="64" height="64" rx="14" fill="#111827"/>
+  <path d="M32 10c-9.94 0-18 7.83-18 17.5 0 6.08 3.18 11.41 8 14.47V48h20v-6.03c4.82-3.06 8-8.39 8-14.47C50 17.83 41.94 10 32 10Z" fill="#2f7ed8"/>
+  <path d="M24 48h16v5H24zM27 55h10v4H27z" fill="#fff"/>
+  <path d="M32 20v14M32 34l-7-6M32 34l7-6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="34" r="3" fill="#fff"/>
+</svg>
