@@ -240,3 +240,36 @@ The application is suitable for demonstration and class/development deployment. 
 - The project does not include server-side CSRF tokens or external session storage.
 - The Japanese translation currently covers core navigation and user interface labels; not every dynamic or administration label is translated.
 - Seed accounts and sample ideas exist only for local demonstration and should be replaced before deployment.
+
+## Decisions and reasoning
+
+| Decision | Alternative I considered | Reason |
+|---|---|---|
+| I prioritized the working core before visual polish. | I considered improving polish earlier. | The club emphasized a working app for beginners, so I focused first on accounts, proposals, approval, voting, and comments; I added polish afterward. |
+| I used plain HTML and CSS with Jinja templates. | I considered a heavier frontend framework or a separate client. | Plain HTML/CSS is what I am comfortable with, and Jinja lets Flask render pages directly. |
+| I used Flask instead of Node/Express. | I considered Node/Express. | I already know Python, so Flask avoided adding a new programming language and framework to learn. |
+| I used SQLite through Python's `sqlite3` module. | I considered a separate database server. | SQLite stores the project in one local file and needs no additional database installation, which fits this local club project. |
+| I hash passwords with Werkzeug and check roles in protected server routes. | I considered plain-text passwords or client-only role checks. | Password hashing protects stored credentials, and server-side role checks prevent a browser session from granting admin access. |
+| I added extras only after the core flow worked. | I considered building every feature at the start. | Search, sorting, filtering, Google sign-in, bilingual labels, and themes were added after the main proposal and moderation flow existed. |
+| I kept the project local-only. | I considered deployment and production hardening. | I did not add deployment work because the project is for local club use; CSRF protection and production setup remain listed limitations. |
+
+## Differences from the system design PDF
+
+| PDF design | IdeaHub implementation | Difference and reason |
+|---|---|---|
+| `users.password_hash` | `users.password` stores a Werkzeug password hash. | This is a column-name difference. The code uses `generate_password_hash()` and `check_password_hash()` in `app.py`; no different storage approach is implied. |
+| `users.created_at` | The `users` table has no `created_at` column. | TODO: ask the author. |
+| PDF includes standard user fields and role. | The code includes `id`, `email`, `username`, `password`, `role`, `full_name`, `bio`, and `avatar_url`, plus Google identity fields. | `google_sub` and `auth_provider` were added for optional Google sign-in. Their purpose is verified in the OAuth callback code. |
+| `ideas.user_id` | `ideas.author_id` is used as the foreign key to `users.id`. | This is a naming difference. Cascading deletion is enabled by the foreign key and `PRAGMA foreign_keys = ON`. |
+| `ideas.created_at`, `updated_at` | The implemented `ideas` table has no separate `created_at` or `updated_at` columns. | TODO: ask the author. |
+| PDF uses `votes(id, user_id, idea_id, created_at)` with `UNIQUE(user_id, idea_id)`. | `votes` uses `(user_id, idea_id)` as a composite primary key and has no vote ID or timestamp. | The composite key directly prevents duplicate votes. The code also caches each approved idea's total in `ideas.votes`. The PDF's vote ID/timestamp omission reason is TODO: ask the author. |
+| PDF comments fields use `user_id`, and include `updated_at`. | Comments use `author_id`, `idea_id`, `content`, and `created_at`; there is no `updated_at`. | `author_id` matches the code's join to `users.id`. The omission of comment editing/history fields is TODO: ask the author. |
+| PDF core schema has no migration table. | The implementation adds a `migrations` table. | Startup migration tracking is verified in `init_db()` and prevents repeated automatic schema changes. |
+
+The main state fields in the implementation match the PDF's idea lifecycle concepts: category, status, featured state, rejection reason, and publication date. The implementation also uses the PDF-style `published_at` value to support most-recent sorting.
+
+## How I used AI
+
+- **Which parts AI wrote:** TODO: fill in this placeholder.
+- **What I changed myself:** TODO: fill in this placeholder.
+- **What I tested myself:** TODO: fill in this placeholder.
