@@ -1,8 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ current_language }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (() => {
+      const saved = localStorage.getItem('ideahub-theme');
+      const theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <title>{% block title %}Home{% endblock %} · IdeaHub</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -12,19 +20,26 @@
       <img src="{{ url_for('static', filename='ideahub-logo.svg') }}" alt="" class="brand-logo">
       <span>IdeaHub</span>
     </a>
-    <a href="{{ url_for('feed') }}">Feed</a>
+    <a href="{{ url_for('feed') }}">{{ t('Feed') }}</a>
     {% if session.get('role') %}
-      <a href="{{ url_for('propose') }}">Propose</a>
-      <a href="{{ url_for('my_ideas') }}">My Ideas</a>
-      <a href="{{ url_for('profile') }}">Profile</a>
+      <a href="{{ url_for('propose') }}">{{ t('Propose') }}</a>
+      <a href="{{ url_for('my_ideas') }}">{{ t('My Ideas') }}</a>
+      <a href="{{ url_for('profile') }}">{{ t('Profile') }}</a>
       {% if session.get('role') == 'admin' %}
-        <a href="{{ url_for('admin') }}">Dashboard</a>
+        <a href="{{ url_for('admin') }}">{{ t('Dashboard') }}</a>
       {% endif %}
-      <a href="{{ url_for('logout') }}">Logout</a>
+      <a href="{{ url_for('logout') }}">{{ t('Logout') }}</a>
     {% else %}
-      <a href="{{ url_for('login') }}">Login</a>
-      <a href="{{ url_for('signup') }}">Sign Up</a>
+      <a href="{{ url_for('login') }}">{{ t('Login') }}</a>
+      <a href="{{ url_for('signup') }}">{{ t('Sign Up') }}</a>
     {% endif %}
+    <div class="language-toggle" aria-label="{{ t('Switch language') }}">
+      <a href="{{ url_for('set_language', language='en') }}" class="{% if current_language == 'en' %}active{% endif %}" title="English">EN</a>
+      <a href="{{ url_for('set_language', language='ja') }}" class="{% if current_language == 'ja' %}active{% endif %}" title="日本語">JP</a>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch theme" title="Switch theme">
+      <span class="theme-icon" aria-hidden="true">◐</span>
+    </button>
   </nav>
 
   <main>
@@ -39,5 +54,24 @@
   </main>
 
   <footer>IdeaHub · CSCC Tech Department</footer>
+  <script>
+    (() => {
+      const toggle = document.getElementById('theme-toggle');
+      const icon = toggle?.querySelector('.theme-icon');
+      const update = () => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        icon.textContent = dark ? '☀' : '◐';
+      };
+      update();
+      toggle?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('ideahub-theme', next);
+        update();
+      });
+    })();
+  </script>
 </body>
 </html>

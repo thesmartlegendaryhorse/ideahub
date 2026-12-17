@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Login{% endblock %}
+{% block title %}{{ t('Login') }}{% endblock %}
 {% block content %}
-<h1>Login</h1>
+<h1>{{ t('Login') }}</h1>
 <form class="stack" method="post">
   <div>
-    <label for="email">Email</label>
+    <label for="email">{{ t('Email') }}</label>
     <input id="email" name="email" type="email" required>
   </div>
   <div>
-    <label for="password">Password</label>
+    <label for="password">{{ t('Password') }}</label>
     <input id="password" name="password" type="password" required>
   </div>
-  <button type="submit">Log in</button>
+  <button type="submit">{{ t('Log in') }}</button>
 </form>
 {% if google_login_enabled %}
 <p><a class="btn outline" href="{{ url_for('google_login') }}">Continue with Google</a></p>

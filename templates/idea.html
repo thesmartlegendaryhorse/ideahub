@@ -11,10 +11,10 @@
     <form method="post">
       {% if has_voted %}
         <input type="hidden" name="action" value="withdraw_vote">
-        <button type="submit" class="btn outline">Withdraw vote ({{ idea.votes }})</button>
+        <button type="submit" class="btn outline">{{ t('Withdraw vote') }} ({{ idea.votes }})</button>
       {% else %}
         <input type="hidden" name="action" value="vote">
-        <button type="submit">Vote ({{ idea.votes }})</button>
+        <button type="submit">{{ t('Vote') }} ({{ idea.votes }})</button>
       {% endif %}
     </form>
   {% else %}
@@ -22,7 +22,7 @@
   {% endif %}
 </article>
 
-<h2>Discussion</h2>
+<h2>{{ t('Discussion') }}</h2>
 {% for c in comments %}
 <div class="comment">
   <strong>{{ c.author }}</strong> <span class="meta">· {{ c.created_at }}</span>
@@ -35,9 +35,9 @@
 {% if session.get('role') %}
 <form class="stack" method="post">
   <input type="hidden" name="action" value="comment">
-  <label for="content">Add a comment</label>
+  <label for="content">{{ t('Add a comment') }}</label>
   <textarea id="content" name="content" required></textarea>
-  <button type="submit">Post comment</button>
+  <button type="submit">{{ t('Post comment') }}</button>
 </form>
 {% else %}
 <p class="note"><a href="{{ url_for('login') }}">Log in</a> to join the discussion.</p>

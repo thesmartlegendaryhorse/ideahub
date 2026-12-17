@@ -147,6 +147,14 @@ def init_db():
 init_db()
 
 
+@app.route("/language/<language>")
+def set_language(language):
+    if language not in ("en", "ja"):
+        abort(404)
+    session["language"] = language
+    return redirect(request.referrer or url_for("feed"))
+
+
 def public_ideas(db, search="", category="", sort="popular"):
     conditions = ["i.status = 'approved'"]
     params = []
@@ -541,6 +549,42 @@ def delete_comment(comment_id):
 def logout():
     session.clear()
     return redirect(url_for("feed"))
+
+
+TRANSLATIONS = {
+    "ja": {
+        "Home": "ホーム", "Feed": "フィード", "Ideas": "アイデア", "Propose": "アイデアを提案",
+        "My Ideas": "自分のアイデア", "Profile": "プロフィール", "Dashboard": "管理画面",
+        "Logout": "ログアウト", "Login": "ログイン", "Sign Up": "新規登録",
+        "Search": "検索", "All categories": "すべてのカテゴリ", "Project": "プロジェクト",
+        "Event": "イベント", "Improvement": "改善", "Most popular": "人気順", "Most recent": "新着順",
+        "Discussion": "ディスカッション", "Add a comment": "コメントを追加", "Post comment": "コメント投稿",
+        "Vote": "投票", "Withdraw vote": "投票を取り消す", "Log in": "ログイン",
+        "Create your account": "アカウントを作成", "Username": "ユーザー名", "Email": "メール",
+        "Password": "パスワード", "Sign up": "新規登録", "Log in": "ログイン",
+        "Already registered?": "登録済みですか？", "No account yet?": "アカウントをお持ちではありませんか？",
+        "Propose an idea": "アイデアを提案", "Title": "タイトル", "Description": "説明",
+        "Category": "カテゴリ", "Submit for review": "審査に提出", "My profile": "マイプロフィール",
+        "Full name": "氏名", "Biography": "自己紹介", "Profile picture URL": "プロフィール画像URL",
+        "Save profile": "プロフィールを保存", "My Ideas": "自分のアイデア", "Status": "ステータス",
+        "Votes": "投票", "Comments": "コメント", "Actions": "操作", "Save & resubmit": "保存して再提出",
+        "Withdraw": "取り消す", "Admin Dashboard": "管理ダッシュボード", "Pending review": "審査待ち",
+        "Author": "作成者", "Approve": "承認", "Reject": "却下", "Published ideas": "公開済みアイデア",
+        "Featured": "注目", "Pin": "ピン留め", "Unpin": "ピンを外す", "Archive": "アーカイブ",
+        "Moderate comments": "コメント管理", "Comment": "コメント", "Action": "操作", "Delete": "削除",
+        "Switch language": "言語を切り替える", "English": "英語", "Japanese": "日本語",
+    }
+}
+
+
+def translate(text):
+    lang = session.get("language", "en")
+    return TRANSLATIONS.get(lang, {}).get(text, text)
+
+
+@app.context_processor
+def template_language():
+    return {"t": translate, "current_language": session.get("language", "en")}
 
 
 if __name__ == "__main__":

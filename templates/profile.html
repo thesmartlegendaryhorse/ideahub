@@ -1,24 +1,24 @@
 {% extends "base.html" %}
 {% block title %}Profile{% endblock %}
 {% block content %}
-<h1>My profile</h1>
+<h1>{{ t('My profile') }}</h1>
 <form class="stack" method="post">
   <div>
-    <label for="full_name">Full name</label>
+    <label for="full_name">{{ t('Full name') }}</label>
     <input id="full_name" name="full_name" value="{{ user.full_name }}">
   </div>
   <div>
-    <label for="username">Username</label>
-    <input id="username" name="username" value="{{ session.get('username') }}">
+    <label for="username">{{ t('Username') }}</label>
+    <input id="username" name="username" value="{{ user.username }}" required minlength="3">
   </div>
   <div>
-    <label for="bio">Biography</label>
-    <textarea id="bio" name="bio" rows="4" cols="50">{{ user.bio }}</textarea>
+    <label for="bio">{{ t('Biography') }}</label>
+    <textarea id="bio" name="bio">{{ user.bio }}</textarea>
   </div>
   <div>
-    <label for="avatar_url">Profile picture URL</label>
-    <input id="avatar_url" name="avatar_url" type="url" value="{{ user.avatar_url }}">
+    <label for="avatar_url">{{ t('Profile picture URL') }}</label>
+    <input id="avatar_url" name="avatar_url" type="url" value="{{ user.avatar_url }}" placeholder="https://...">
   </div>
-  <button type="submit">Save profile</button>
+  <button type="submit">{{ t('Save profile') }}</button>
 </form>
 {% endblock %}

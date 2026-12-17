@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block title %}Feed{% endblock %}
 {% block content %}
-<h1>Ideas</h1>
+<h1>{{ t('Ideas') }}</h1>
 
 <form class="toolbar" method="get">
-  <input type="search" name="q" placeholder="Search ideas..." value="{{ q }}">
+  <input type="search" name="q" placeholder="{{ t('Search') }} ideas..." value="{{ q }}">
   <select name="category">
-    <option value="" {% if not category %}selected{% endif %}>All categories</option>
-    <option {% if category == 'Project' %}selected{% endif %}>Project</option>
-    <option {% if category == 'Event' %}selected{% endif %}>Event</option>
-    <option {% if category == 'Improvement' %}selected{% endif %}>Improvement</option>
+    <option value="" {% if not category %}selected{% endif %}>{{ t('All categories') }}</option>
+    <option {% if category == 'Project' %}selected{% endif %}>{{ t('Project') }}</option>
+    <option {% if category == 'Event' %}selected{% endif %}>{{ t('Event') }}</option>
+    <option {% if category == 'Improvement' %}selected{% endif %}>{{ t('Improvement') }}</option>
   </select>
   <select name="sort">
-    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most popular</option>
-    <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Most recent</option>
+    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>{{ t('Most popular') }}</option>
+    <option value="recent" {% if sort == 'recent' %}selected{% endif %}>{{ t('Most recent') }}</option>
   </select>
-  <button type="submit">Search</button>
+  <button type="submit">{{ t('Search') }}</button>
 </form>
 
 {% for idea in ideas %}
