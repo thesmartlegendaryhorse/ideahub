@@ -17,5 +17,8 @@
   </div>
   <button type="submit">Sign up</button>
 </form>
+{% if google_login_enabled %}
+<p><a class="btn outline" href="{{ url_for('google_login') }}">Continue with Google</a></p>
+{% endif %}
 <p>Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
 {% endblock %}

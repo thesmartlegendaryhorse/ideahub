@@ -3,9 +3,29 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import date
 import sqlite3
 import os
+import secrets
+
+try:
+    from authlib.integrations.flask_client import OAuth
+except ImportError:
+    OAuth = None
 
 app = Flask(__name__)
-app.secret_key = "dev-only-change_me"  # temporary; later it moves to a .env file
+app.secret_key = os.environ.get("IDEAHUB_SECRET_KEY", "dev-only-change_me")
+
+oauth = OAuth(app) if OAuth else None
+google = None
+if oauth:
+    google_client_id = os.environ.get("GOOGLE_CLIENT_ID", "")
+    google_client_secret = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+    if google_client_id and google_client_secret:
+        google = oauth.register(
+            name="google",
+            client_id=google_client_id,
+            client_secret=google_client_secret,
+            server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+            client_kwargs={"scope": "openid email profile"},
+        )
 
 DB_PATH = os.path.join(app.instance_path, "ideahub.sqlite3")
 
@@ -60,7 +80,35 @@ def init_db():
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
             FOREIGN KEY (idea_id) REFERENCES ideas(id) ON DELETE CASCADE
         );
+        CREATE TABLE IF NOT EXISTS migrations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT UNIQUE NOT NULL,
+            applied_at TEXT NOT NULL
+        );
     """)
+
+    migrations = (
+        ("001_google_oauth_columns", "ALTER TABLE users ADD COLUMN google_sub TEXT"),
+        ("002_google_oauth_provider", "ALTER TABLE users ADD COLUMN auth_provider TEXT NOT NULL DEFAULT 'password'"),
+    )
+
+    for name, statement in migrations:
+        already_applied = db.execute("SELECT 1 FROM migrations WHERE name=?", (name,)).fetchone()
+        if already_applied:
+            continue
+
+        columns = {row[1] for row in db.execute("PRAGMA table_info(users)").fetchall()}
+        if name == "001_google_oauth_columns" and "google_sub" not in columns:
+            db.execute(statement)
+        if name == "002_google_oauth_provider" and "auth_provider" not in columns:
+            db.execute(statement)
+
+        db.execute(
+            "INSERT OR IGNORE INTO migrations (name, applied_at) VALUES (?, ?)",
+            (name, date.today().isoformat()),
+        )
+
+    db.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL")
 
     if db.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         members = [
@@ -119,9 +167,13 @@ def public_ideas(db, search="", category="", sort="popular"):
 # ---------- PUBLIC PAGES ----------
 @app.route("/")
 def feed():
-    query = request.args.get("q", "").strip()
+    query = request.args.get("q", "").strip()[:100]
     category = request.args.get("category", "")
     sort = request.args.get("sort", "popular")
+    if category not in ("", "Project", "Event", "Improvement"):
+        category = ""
+    if sort not in ("popular", "recent"):
+        sort = "popular"
     db = get_db()
     ideas = public_ideas(db, query, category, sort)
     db.close()
@@ -200,6 +252,78 @@ def login():
             return redirect(url_for("feed"))
         flash("Invalid email or password.", "error")
     return render_template("login.html")
+
+
+@app.route("/login/google")
+def google_login():
+    if google is None:
+        flash("Google login is not configured.", "error")
+        return redirect(url_for("login"))
+    return google.authorize_redirect(url_for("google_callback", _external=True))
+
+
+@app.route("/login/google/callback")
+def google_callback():
+    if google is None:
+        flash("Google login is not configured.", "error")
+        return redirect(url_for("login"))
+
+    try:
+        token = google.authorize_access_token()
+        userinfo = token.get("userinfo")
+        if userinfo is None:
+            userinfo = google.parse_id_token(token)
+    except Exception:
+        flash("Google authentication failed. Please try again.", "error")
+        return redirect(url_for("login"))
+
+    if not userinfo or not userinfo.get("email_verified", False):
+        flash("A verified Google email is required.", "error")
+        return redirect(url_for("login"))
+
+    google_sub = str(userinfo.get("sub", ""))
+    email = str(userinfo.get("email", "")).strip().lower()
+    if not google_sub or not email:
+        flash("Google did not return the required account information.", "error")
+        return redirect(url_for("login"))
+
+    db = get_db()
+    user = db.execute("SELECT * FROM users WHERE google_sub=?", (google_sub,)).fetchone()
+    if user is None:
+        user = db.execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+
+    if user:
+        db.execute("UPDATE users SET google_sub=?, auth_provider='google' WHERE id=?", (google_sub, user["id"]))
+    else:
+        base_username = email.split("@", 1)[0].lower()
+        base_username = "".join(ch for ch in base_username if ch.isalnum() or ch in "._-")[:20]
+        if len(base_username) < 3:
+            base_username = "google-user"
+        username = base_username
+        suffix = 1
+        while db.execute("SELECT 1 FROM users WHERE LOWER(username)=LOWER(?)", (username,)).fetchone():
+            username = f"{base_username[:15]}{suffix}"
+            suffix += 1
+
+        full_name = str(userinfo.get("name", username)).strip()[:100]
+        db.execute("""
+            INSERT INTO users (email, username, password, role, full_name, bio, avatar_url, google_sub, auth_provider)
+            VALUES (?, ?, ?, 'member', ?, '', '', ?, 'google')
+        """, (email, username, generate_password_hash(secrets.token_urlsafe(32)), full_name, google_sub))
+        user = db.execute("SELECT * FROM users WHERE google_sub=?", (google_sub,)).fetchone()
+
+    db.commit()
+    db.close()
+    session["role"] = user["role"]
+    session["username"] = user["username"]
+    session["email"] = user["email"]
+    flash("Signed in with Google.", "ok")
+    return redirect(url_for("feed"))
+
+
+@app.context_processor
+def google_context():
+    return {"google_login_enabled": google is not None}
 
 
 @app.route("/signup", methods=["GET", "POST"])
@@ -413,17 +537,6 @@ def delete_comment(comment_id):
     return redirect(url_for("admin"))
 
 
-@app.route("/preview/<role>")
-def preview(role):
-    if role == "visitor":
-        session.clear()
-    elif role in ("member", "admin"):
-        session["role"] = role
-        session["username"] = "ahmed" if role == "member" else "admin"
-        session["email"] = "ahmed@example.com" if role == "member" else "admin@example.com"
-    return redirect(url_for("feed"))
-
-
 @app.route("/logout")
 def logout():
     session.clear()
@@ -431,4 +544,4 @@ def logout():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()

@@ -11,6 +11,7 @@
   --warn: #9a6700;
   --bad: #c93434;
   --shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
+  --radius: 14px;
 }
 
 * { box-sizing: border-box; }
@@ -24,6 +25,7 @@ body {
     radial-gradient(circle at 12% 8%, rgba(47, 126, 216, 0.09), transparent 18rem),
     linear-gradient(180deg, #ffffff 0, var(--bg) 100%);
   line-height: 1.55;
+  text-rendering: optimizeLegibility;
 }
 
 nav {
@@ -88,6 +90,8 @@ h1 {
   letter-spacing: -.035em;
 }
 
+h1 + .meta, h1 + p { max-width: 720px; }
+
 h2 {
   color: var(--ink);
   letter-spacing: -.02em;
@@ -150,9 +154,12 @@ footer {
 
 .card h2 a:hover { color: var(--blue-dark); }
 
+.card p:last-child { margin-bottom: 0; }
+
 .meta {
   color: var(--muted);
   font-size: .88rem;
+  line-height: 1.7;
 }
 
 .badge {
@@ -198,6 +205,10 @@ input, textarea, select {
   outline: none;
   transition: border-color .15s, box-shadow .15s;
 }
+
+input::placeholder, textarea::placeholder { color: #98a2b3; }
+
+input:hover, textarea:hover, select:hover { border-color: #adbccc; }
 
 input:focus, textarea:focus, select:focus {
   border-color: var(--blue);
@@ -285,6 +296,8 @@ tbody tr:hover td { background: #fafcff; }
 
 .comment strong { color: var(--ink); }
 
+.comment p { margin: .35rem 0 0; }
+
 .note {
   padding: .75rem .95rem;
   border: 1px solid #d4e4f7;
@@ -295,13 +308,29 @@ tbody tr:hover td { background: #fafcff; }
   font-size: .9rem;
 }
 
+.note a, .comment a { text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
 .flash {
   margin-bottom: 1.25rem;
   padding: .75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 10px;
   box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
+  position: relative;
+  padding-left: 1.2rem;
 }
+
+.flash::before {
+  content: "";
+  position: absolute;
+  left: .55rem;
+  top: .68rem;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .flash.ok { border-color: #acd0bd; background: #edf8f1; color: var(--ok); }
 .flash.error { border-color: #e1b3b3; background: #fff1f1; color: var(--bad); }
 
@@ -314,6 +343,10 @@ tbody tr:hover td { background: #fafcff; }
   border-radius: 10px;
   background: #fff;
 }
+
+.edit-row details { margin-top: .35rem; }
+
+.edit-row details[open] .btn.outline { background: var(--blue-pale); }
 
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
