@@ -1,19 +1,73 @@
 # IdeaHub Project Report
 
+**Report status:** Final implementation overview  
+**Last updated:** 2026-12-17
+
 ## Overview
 
-IdeaHub is a small Flask web application for proposing, reviewing, publishing, discussing, and voting on community ideas. It uses SQLite for persistence and Werkzeug password hashing for local accounts.
+IdeaHub is a small Flask web application for proposing, reviewing, publishing, discussing, and voting on community ideas. It uses SQLite for persistence and Werkzeug password hashing for local accounts. It also supports Google sign-in, editable member profiles, English/Japanese interface switching, and persistent light/dark themes.
+
+## Latest Features
+
+### Authentication and accounts
+
+- Local registration with username, email, and password validation
+- Secure password hashing and session-based login/logout
+- Google OAuth 2.0 / OpenID Connect sign-in with verified-email checks
+- Automatic linking of a Google identity to an existing email account
+- Unique username generation for accounts created through Google
+- Member and administrator roles
+
+### Idea lifecycle
+
+- Submit ideas for pending review
+- Edit and withdraw owned ideas
+- Editing an existing idea resets it to pending, removes featured status, clears publication data, and sends it back for moderation
+- Administrators can approve ideas, reject them with a required reason, feature or unfeature them, and archive published ideas
+- Status badges expose pending, approved, rejected, and archived states
+
+### Discovery and participation
+
+- Search ideas by title or description
+- Filter approved ideas by Project, Event, or Improvement category
+- Sort by popularity or most recent publication date
+- Featured ideas appear first in popular sorting
+- Log in to vote once per idea or withdraw an existing vote
+- Cached vote totals remain synchronized through vote and withdraw-vote actions
+- Join approved idea discussions by posting comments
+
+### Profiles and interface
+
+- Members can edit their display name, username, biography, and avatar URL
+- Usernames remain unique and are validated case-insensitively
+- English and Japanese interface labels, with the selection stored in the session
+- Light and dark themes, with automatic system-theme detection and local browser preference persistence
+- Responsive tables and cards for desktop and mobile layouts
+- Custom IdeaHub logo and accessible theme controls
+
+### Administration
+
+- Dedicated role-protected dashboard
+- Review pending ideas
+- Supply rejection reasons
+- Feature or unfeature approved ideas
+- Archive approved ideas
+- View and delete discussion comments
 
 ## Main Features
 
 - Member registration and login
-- Optional Google OAuth login
-- Idea proposal and editing
+- Google OAuth login
+- Editable member profiles
+- Idea proposal, editing, withdrawal, and resubmission
 - Pending, approved, rejected, and archived idea states
-- Voting and comments
+- Single-vote-per-member enforcement
+- Comments and comment moderation
 - Admin moderation dashboard
-- Featured and most-recent idea sorting
+- Featured and most-recent/popular idea sorting
 - Search and category filtering
+- English/Japanese interface switching
+- Persistent light/dark themes
 - Responsive interface
 
 ## Database Design
@@ -153,11 +207,36 @@ Google OAuth was added with Authlib because it provides standard OpenID Connect 
 
 ## Validation
 
-The application was compiled successfully with `py_compile`. Pylance reports no syntax or CSS errors. The current SQLite database was opened, and both migrations were recorded successfully. The `users` table contains `google_sub` and `auth_provider` after startup migration.
+Final implementation checks include:
+
+- Python source compilation with `py_compile`
+- SQLite startup initialization and automatic migration execution
+- Verified storage of `google_sub` and `auth_provider` in the `users` table
+- Parameterized database operations for account, idea, vote, and comment records
+- Session role checks for member and administrator-only routes
+- Owner checks before editing or withdrawing member ideas
+- Duplicate-vote prevention through the composite primary key on `votes`
+- Case-insensitive uniqueness checks for usernames
+- No known Pylance syntax or CSS errors at report time
+
+## Deployment and Security Notes
+
+The application is suitable for demonstration and class/development deployment. Before public internet deployment, add:
+
+- Environment-backed session and secret-key configuration
+- CSRF protection for POST forms
+- Secure and appropriate cookie settings
+- HTTPS and a production WSGI server
+- External session storage if needed for a multi-process deployment
+- Replacement of seeded demonstration accounts
+- Production OAuth credentials and exact callback configuration
+- Input and moderation hardening appropriate for exposed public use
 
 ## Limitations
 
 - Google credentials must be supplied by the project owner.
 - OAuth callback configuration must match the Google Cloud Console exactly.
-- This setup is suitable for a local or class project, not as a hardened production deployment.
-- CSRF protection, external session storage, stronger session configuration, and deployment HTTPS should be added before internet release.
+- Flask's default development server is not intended for production.
+- The project does not include server-side CSRF tokens or external session storage.
+- The Japanese translation currently covers core navigation and user interface labels; not every dynamic or administration label is translated.
+- Seed accounts and sample ideas exist only for local demonstration and should be replaced before deployment.
