@@ -48,4 +48,5 @@ On Windows PowerShell, use `setx` or set these as environment variables in the c
 ```text
 http://127.0.0.1:5000/login/google/callback
 ```
-For implementation details and database decisions, see [PROJECT_REPORT.md](PROJECT_REPORT.md).
+For implementation details and database decisions, see [PROJECT_REPORT.md](PROJECT_REPORT.md).  
+For a chronological record of project and UI decisions, see [DECISIONS.md](DECISIONS.md).

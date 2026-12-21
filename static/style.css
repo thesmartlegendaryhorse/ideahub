@@ -483,3 +483,84 @@ html[data-theme="dark"] .theme-toggle { color: #f0c674; }
   .card { padding: 1rem; }
   .actions input { width: 140px; }
 }
+
+html { scroll-behavior: smooth; }
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: .65rem .9rem;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  text-decoration: none;
+  transition: top .16s ease;
+}
+
+.skip-link:focus { top: .75rem; }
+
+:focus-visible {
+  outline: 3px solid rgba(47, 126, 216, 0.42);
+  outline-offset: 3px;
+}
+
+button, .btn, nav a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+
+.card h2, .card p, td { overflow-wrap: anywhere; }
+
+.table-wrap { scrollbar-width: thin; }
+
+.badge, .btn, button { line-height: 1.25; }
+
+@media (hover: none) {
+  .card:hover { transform: none; }
+  button:hover, .btn:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 720px) {
+  nav {
+    position: sticky;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    padding-inline: .75rem;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav .brand { flex: 0 0 auto; width: auto; margin: 0 .25rem 0 0; }
+  nav a:not(.brand) { flex: 0 0 auto; padding-inline: .48rem; }
+  .language-toggle, .theme-toggle { flex: 0 0 auto; }
+  main { padding: 1.35rem .85rem 2.5rem; }
+  h1 { margin-bottom: .85rem; }
+  .toolbar { align-items: stretch; }
+  .toolbar input, .toolbar select, .toolbar button { flex: 1 1 100%; min-height: 44px; }
+  .card { padding: 1rem; }
+  .actions { align-items: stretch; }
+  .actions form { flex-wrap: wrap; }
+  .actions input { width: min(180px, 55vw); }
+  button, .btn, summary.btn { min-height: 42px; }
+  .table-wrap { margin-inline: -.15rem; border-radius: 10px; }
+  th, td { min-width: 110px; }
+  th:first-child, td:first-child { min-width: 150px; }
+}
+
+@media (max-width: 480px) {
+  .brand-logo { width: 34px; height: 34px; }
+  nav .brand { font-size: 1.05rem; }
+  main { padding-inline: .65rem; }
+  h1 { font-size: 1.75rem; }
+  .card { border-radius: 12px; }
+  .meta { line-height: 1.55; }
+  form.stack { max-width: 100%; }
+  input, textarea, select { min-height: 44px; }
+  .language-toggle a { min-width: 31px; }
+  .theme-toggle { width: 36px; height: 36px; }
+  footer { padding-inline: .65rem; }
+}
